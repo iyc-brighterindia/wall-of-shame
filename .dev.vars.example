@@ -1,0 +1,6 @@
+# Template for local development secrets (copy to .dev.vars, or run ./scripts/make-dev-vars.sh which generates real random values).
+# NEVER commit .dev.vars. Staging/production secrets are set with:  npx wrangler secret put <NAME> --env <staging|production>
+TURNSTILE_SECRET=dev-bypass            # production: the Turnstile widget's secret key
+DEV_ADMIN_EMAIL=dev-admin@localhost    # local only; the bypass works only on localhost and only when ENVIRONMENT=development
+PII_KEY=<base64 of 32 random bytes>    # AES-256-GCM key for contact details. Production: generate once, store in the org password manager. Losing it makes encrypted contacts unrecoverable.
+HASH_SALT=<base64 of 32 random bytes>  # salt for one-way daily IP hashes (rate limiting)

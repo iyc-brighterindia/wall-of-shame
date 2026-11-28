@@ -1,0 +1,84 @@
+#:schema node_modules/wrangler/config-schema.json
+# WALL OF SHAME — Cloudflare Worker with static assets, D1, private R2.
+# Secrets (never in this file):  wrangler secret put TURNSTILE_SECRET|PII_KEY|HASH_SALT --env <env>
+name = "wall-of-shame-dev"   # local development only; staging/production names are set per [env.*]
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/admin", "/admin/*"]
+
+[observability]
+enabled = true
+
+# ---------------------------------------------------------------- local development
+[vars]
+ENVIRONMENT = "development"
+SUBMISSIONS_ENABLED = "true"
+PUBLIC_ORIGIN = "http://localhost:8787"
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"   # Cloudflare public test key (always passes)
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# DEV_ADMIN_EMAIL lives in .dev.vars (local only; never deployed). The bypass also requires a loopback host.
+MAX_UPLOAD_BYTES = "6291456"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wos-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "wos-media-dev"
+
+# ---------------------------------------------------------------- staging (private, Access-protected)
+# Default: served on <name>.<your-subdomain>.workers.dev with Cloudflare Access enabled on the workers.dev route.
+# preview_urls=false so no unprotected preview hostnames are created. Fill the REPLACE_ values during the guided setup.
+[env.staging]
+name = "wall-of-shame-staging"
+workers_dev = true # STAGING_ROUTE — enabled after Access was configured
+preview_urls = false
+[env.staging.vars]
+ENVIRONMENT = "staging"
+SUBMISSIONS_ENABLED = "false"
+PUBLIC_ORIGIN = "https://wall-of-shame-staging.iycsmapp.workers.dev"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGVbMSnMtQUBcDrh"
+ACCESS_TEAM_DOMAIN = "wos-team.cloudflareaccess.com"
+ACCESS_AUD = "8a89d314c99236ad36fe1dbcbba8543b00ea49693a268509488dd6a40cfe6a6c"
+MAX_UPLOAD_BYTES = "6291456"
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "wos-staging"
+database_id = "3010ceb8-090d-44d9-9cb6-ec7bcc16c15a"
+migrations_dir = "migrations"
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "wos-media-staging"
+
+# ---------------------------------------------------------------- production
+[env.production]
+name = "wall-of-shame"
+routes = [{ pattern = "REPLACE_WITH_DOMAIN", custom_domain = true }]
+[env.production.vars]
+ENVIRONMENT = "production"
+SUBMISSIONS_ENABLED = "false"          # release gate — see docs/LAUNCH_CHECKLIST.md
+PUBLIC_ORIGIN = "https://REPLACE_WITH_DOMAIN"
+TURNSTILE_SITE_KEY = "REPLACE_WITH_SITE_KEY"
+ACCESS_TEAM_DOMAIN = "REPLACE_TEAM.cloudflareaccess.com"
+ACCESS_AUD = "REPLACE_WITH_ACCESS_AUD"
+MAX_UPLOAD_BYTES = "6291456"
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "wos-production"
+database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+migrations_dir = "migrations"
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "wos-media-production"

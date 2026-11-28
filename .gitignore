@@ -1,0 +1,19 @@
+node_modules/
+.dev-data/
+.e2e-data*/
+.adm-data/
+.wrangler/
+test/e2e/out/
+*.sqlite
+.dev.vars
+.staging.env
+.wrangler-dev.log
+.imp-data/
+.cloudflare.env
+.staging-state.json
+previews/
+
+# deployment verification tokens / migration credentials (never commit)
+.verify.env
+*-token.env
+migration-manifest.json
